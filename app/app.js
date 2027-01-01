@@ -29,7 +29,7 @@ async function broker(what, body) {
   if (!config.broker || !config.clientKey) fail('not_configured');
   const r = await fetch(config.broker + what, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => fail('offline'));
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) fail(r.status >= 500 ? 'offline' : 'signin_failed', j.error);
+  if (!r.ok) fail(r.status >= 500 ? 'offline' : 'signin_failed', [j.error, j.error_description].filter(Boolean).join(': '));
   return j;
 }
 const keep = j => write('account.json', { access: j.access_token, until: Date.now() + (j.expires_in - 300) * 1000, refresh: j.refresh_token, openId: j.open_id });
@@ -188,8 +188,8 @@ const server = http.createServer(async (q, r) => {
     if (q.headers.host !== `127.0.0.1:${PORT}`) { r.writeHead(403); return r.end(); } // other websites must not reach this page
     const u = new URL(q.url, BASE);
     if (u.pathname === '/callback/') {
-      const e = await finishLogin(u.searchParams).then(() => '', e => e.code || 'signin_failed');
-      r.writeHead(302, { Location: '/' + (e ? '?error=' + encodeURIComponent(e) : '') }); return r.end();
+      const e = await finishLogin(u.searchParams).then(() => null, e => ({ error: e.code || 'signin_failed', detail: String(e.detail || '').slice(0, 300) }));
+      r.writeHead(302, { Location: '/' + (e ? '?' + new URLSearchParams(e) : '') }); return r.end();
     }
     if (u.pathname === '/') {
       r.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer' });

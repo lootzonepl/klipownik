@@ -29,7 +29,8 @@ export default {
 
     let r, j;
     try {
-      r = await fetch((env.TIKTOK_TEST || TIKTOK) + target, { method: 'POST', body: new URLSearchParams({ client_key: env.CLIENT_KEY, client_secret: env.CLIENT_SECRET, ...form }) });
+      // TikTok rejects this header when it also names a charset
+      r = await fetch((env.TIKTOK_TEST || TIKTOK) + target, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_key: env.CLIENT_KEY, client_secret: env.CLIENT_SECRET, ...form }).toString() });
       j = await r.json().catch(() => ({}));
     } catch { return reply(502, { error: 'tiktok_unreachable' }); }
     if (!r.ok || j.error) return reply(r.ok ? 400 : r.status, { error: j.error || 'tiktok_error', error_description: j.error_description || '' });
