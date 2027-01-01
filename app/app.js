@@ -6,7 +6,7 @@ const asset = (() => { // files packed into the .exe, or read from disk when sta
   let sea; try { sea = require('node:sea'); } catch {}
   return n => sea?.isSea() ? Buffer.from(sea.getAsset(n)) : fs.readFileSync(path.join(__dirname, n));
 })();
-const E = process.env, VERSION = '1.0.0';
+const E = process.env, VERSION = '1.0.1';
 const DATA = E.KLIPOWNIK_DATA || path.join(E.APPDATA || path.join(os.homedir(), '.config'), 'Klipownik');
 const VIDEOS = E.KLIPOWNIK_VIDEOS || path.join(os.homedir(), 'Videos', 'Klipownik');
 const PORT = +(E.KLIPOWNIK_PORT || 47312), BASE = `http://127.0.0.1:${PORT}`, REDIRECT = BASE + '/callback/';
