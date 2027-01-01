@@ -1,0 +1,6 @@
+name = "klipownik"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+# CLIENT_KEY and CLIENT_SECRET are set with `wrangler secret put`, never in this file
+[observability]
+enabled = false
